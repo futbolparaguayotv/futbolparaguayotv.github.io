@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELEFUTURO - GOAT TV</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.12.6/shaka-player.compiled.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+.header {
+    padding: 15px;
+    background: #151515;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.logo {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+.header h2 {
+    font-size: 18px;
+    margin: 0;
+}
+.player-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto;
+    background: black;
+}
+video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: black;
+}
+.status {
+    padding: 12px;
+    color: #bbb;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img class="logo"
+    src="https://i.ibb.co/Hp9jRYsP/telefuturo-new-logo-2022-by-randomuser2040-dfhp9ty-fullview.png">
+    <h2>TELEFUTURO</h2>
+</div>
+
+<div class="player-container">
+    <video id="video"
+    controls
+    autoplay
+    playsinline
+    poster="">
+    </video>
+    <div class="status" id="status">Conectando con TELEFUTURO...</div>
+</div>
+
+<script>
+const MPD =
+"https://cdn-py.cvattv.com.ar/live/c4eds/TELEFUTURO_C4/SA_Live_dash_enc/TELEFUTURO_C4.mpd";
+
+const KEY_ID = "ed2e9a12e8ae518192c371b6ee86744b";
+const KEY = "7eaa24ac6e23fd7be2d48005d916eeb4";
+
+async function iniciar() {
+    const video = document.getElementById("video");
+    const status = document.getElementById("status");
+
+    if (!shaka.Player.isBrowserSupported()) {
+        status.textContent = "Este navegador no es compatible.";
+        return;
+    }
+
+    const player = new shaka.Player(video);
+
+    player.addEventListener("error", event => {
+        console.error(event.detail);
+        status.textContent =
+            "Error de reproducción: " + event.detail.code;
+    });
+
+    player.configure({
+        drm: {
+            clearKeys: {
+                [KEY_ID]: KEY
+            }
+        },
+        streaming: {
+            bufferingGoal: 30,
+            rebufferingGoal: 5
+        }
+    });
+
+    status.textContent = "Cargando TELEFUTURO...";
+
+    try {
+        await player.load(MPD);
+        status.textContent = "TELEFUTURO cargado.";
+        video.play().catch(() => {
+            status.textContent = "Presiona reproducir.";
+        });
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "No se pudo cargar el canal. Código: " + error.code;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    shaka.polyfill.installAll();
+    iniciar();
+});
+</script>
+
+</body>
+</html>
