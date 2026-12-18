@@ -9,7 +9,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.12.6/shaka-player.compiled.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -38,6 +40,7 @@ body {
 }
 
 .container {
+    width: 100%;
     max-width: 1100px;
     margin: 20px auto;
     background: black;
@@ -61,72 +64,116 @@ video {
 <body>
 
 <div class="header">
-    <img class="logo"
-    src="https://i.ibb.co/CpxTmNvM/vs-sports.png">
+    <img
+        class="logo"
+        src="https://i.ibb.co/CpxTmNvM/vs-sports.png"
+        alt="VS SPORTS"
+    >
     <h2>VS SPORTS</h2>
 </div>
 
 <div class="container">
-    <video id="video" controls autoplay playsinline></video>
-    <div class="status" id="status">Conectando...</div>
+
+    <video
+        id="video"
+        controls
+        autoplay
+        playsinline
+    ></video>
+
+    <div class="status" id="status">
+        Preparando reproductor...
+    </div>
+
 </div>
 
 <script>
+
 const MPD =
 "https://edge-mix01-ros.cvattv.com.ar/live/c7eds/GEN__CAM1/SA_Live_dash_enc/GEN__CAM1.mpd";
 
-const LICENSE =
-"https://oikoapp.xyz/owner/results.php?keyid=a2624484ee4d8c41bac4d41eee323773&key=b58f5c587f8ba08e1132243b139ba4d4";
+// CLEARKEY
+const KEY_ID =
+"a2624484ee4d8c41bac4d41eee323773";
 
-async function iniciar() {
+const KEY =
+"b58f5c587f8ba08e1132243b139ba4d4";
+
+async function iniciarReproductor() {
+
     const video = document.getElementById("video");
     const status = document.getElementById("status");
 
     shaka.polyfill.installAll();
 
     if (!shaka.Player.isBrowserSupported()) {
-        status.textContent = "Navegador no compatible.";
+        status.textContent =
+        "Tu navegador no soporta Shaka Player.";
         return;
     }
 
     const player = new shaka.Player(video);
 
-    player.addEventListener("error", event => {
-        console.error("Shaka error:", event.detail);
+    window.player = player;
+
+    player.addEventListener("error", function(event) {
+
+        console.error("Error Shaka:", event.detail);
+
         status.textContent =
-            "Error de reproducción: " + event.detail.code;
+        "Error de reproducción: " +
+        event.detail.code;
+
     });
 
     player.configure({
+
         drm: {
-            servers: {
-                "org.w3.clearkey": LICENSE
+            clearKeys: {
+                [KEY_ID]: KEY
             }
         },
+
         streaming: {
             bufferingGoal: 30,
-            rebufferingGoal: 5
+            rebufferingGoal: 5,
+            bufferBehind: 30
         }
+
     });
 
-    status.textContent = "Cargando VS SPORTS...";
+    status.textContent = "Conectando con VS SPORTS...";
 
     try {
-        await player.load(MPD);
-        status.textContent = "VS SPORTS conectado.";
 
-        await video.play().catch(() => {
-            status.textContent = "Presiona reproducir.";
-        });
+        await player.load(MPD);
+
+        status.textContent = "VS SPORTS cargado correctamente.";
+
+        try {
+            await video.play();
+        } catch (e) {
+            status.textContent =
+            "Canal cargado. Presiona reproducir.";
+        }
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Error al cargar:", error);
+
         status.textContent =
-            "No se pudo reproducir. Código: " + error.code;
+        "No se pudo cargar el canal. Código: " +
+        error.code;
+
     }
+
 }
 
-document.addEventListener("DOMContentLoaded", iniciar);
+document.addEventListener(
+    "DOMContentLoaded",
+    iniciarReproductor
+);
+
 </script>
 
 </body>
