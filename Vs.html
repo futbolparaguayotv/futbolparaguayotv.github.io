@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS SPORTS | GOAT TV</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.12.6/shaka-player.compiled.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: #151515;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.header h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 20px auto;
+    background: black;
+}
+
+video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: black;
+}
+
+.status {
+    padding: 12px;
+    font-size: 13px;
+    color: #bbb;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <img class="logo"
+    src="https://i.ibb.co/CpxTmNvM/vs-sports.png">
+    <h2>VS SPORTS</h2>
+</div>
+
+<div class="container">
+    <video id="video" controls autoplay playsinline></video>
+    <div class="status" id="status">Conectando...</div>
+</div>
+
+<script>
+const MPD =
+"https://edge-mix01-ros.cvattv.com.ar/live/c7eds/GEN__CAM1/SA_Live_dash_enc/GEN__CAM1.mpd";
+
+const LICENSE =
+"https://oikoapp.xyz/owner/results.php?keyid=a2624484ee4d8c41bac4d41eee323773&key=b58f5c587f8ba08e1132243b139ba4d4";
+
+async function iniciar() {
+    const video = document.getElementById("video");
+    const status = document.getElementById("status");
+
+    shaka.polyfill.installAll();
+
+    if (!shaka.Player.isBrowserSupported()) {
+        status.textContent = "Navegador no compatible.";
+        return;
+    }
+
+    const player = new shaka.Player(video);
+
+    player.addEventListener("error", event => {
+        console.error("Shaka error:", event.detail);
+        status.textContent =
+            "Error de reproducción: " + event.detail.code;
+    });
+
+    player.configure({
+        drm: {
+            servers: {
+                "org.w3.clearkey": LICENSE
+            }
+        },
+        streaming: {
+            bufferingGoal: 30,
+            rebufferingGoal: 5
+        }
+    });
+
+    status.textContent = "Cargando VS SPORTS...";
+
+    try {
+        await player.load(MPD);
+        status.textContent = "VS SPORTS conectado.";
+
+        await video.play().catch(() => {
+            status.textContent = "Presiona reproducir.";
+        });
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "No se pudo reproducir. Código: " + error.code;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", iniciar);
+</script>
+
+</body>
+</html>
